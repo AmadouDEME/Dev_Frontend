@@ -115,6 +115,7 @@ export function MuseumThemeView({ spaceId, onClose }: MuseumThemeViewProps) {
             >
               <TimelineNavigation filter={filter} onChangeFilter={setFilter} />
               <AchievementGallery
+                spaceId={spaceId}
                 pastItems={past}
                 futureItems={future}
                 filter={filter}

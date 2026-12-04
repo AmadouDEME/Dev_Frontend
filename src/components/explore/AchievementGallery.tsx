@@ -1,24 +1,103 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Clock, Sparkles } from 'lucide-react'
-import type { MuseumAchievement } from '../../data/exploreSpaces'
-import { AchievementCard } from './AchievementCard'
+import { useEffect, useState } from 'react'
+import type { ExploreSpaceId, MuseumAchievement, SubjectVisualId } from '../../data/exploreSpaces'
+import { getExhibits, type Exhibit } from '../../services/api'
+import { AchievementCard, type AchievementItem } from './AchievementCard'
 import type { TimelineFilter } from './TimelineNavigation'
 
 type AchievementGalleryProps = {
+  spaceId?: ExploreSpaceId
   pastItems: MuseumAchievement[]
   futureItems: MuseumAchievement[]
   filter: TimelineFilter
   onDiscover: (achievement: MuseumAchievement) => void
 }
 
+const VALID_IDS = new Set<string>([
+  'ai-tutor',
+  'alone-in-universe',
+  'bioprinted-organs',
+  'black-hole-image',
+  'covid-vaccine',
+  'dark-matter',
+  'denisova-human',
+  'gravitational-waves',
+  'higgs-boson',
+  'hpv-vaccine',
+  'khan-academy',
+  'live-translation',
+  'mars-presence',
+  'nuclear-fusion',
+  'predictive-ai-medicine',
+  'remote-learning',
+])
+
+const CATEGORY_FALLBACK: Record<Exhibit['category'], SubjectVisualId> = {
+  sante: 'covid-vaccine',
+  education: 'ai-tutor',
+  science: 'black-hole-image',
+  mystere: 'dark-matter',
+}
+
+function exhibitToAchievement(exhibit: Exhibit): MuseumAchievement {
+  const isFuture = exhibit.year > 2026
+  const safeId: SubjectVisualId = VALID_IDS.has(exhibit.id)
+    ? (exhibit.id as SubjectVisualId)
+    : CATEGORY_FALLBACK[exhibit.category]
+
+  return {
+    id: safeId,
+    spaceId: exhibit.category,
+    period: isFuture ? 'future' : 'past',
+    periodRange: isFuture ? '2027–2046' : '2006–2026',
+    badge: isFuture ? 'FUTUR POSSIBLE' : 'PASSÉ',
+    categoryLabel: isFuture ? 'Réussite possible du futur' : 'Réussite du passé',
+    year: exhibit.year,
+    title: exhibit.title,
+    description: exhibit.description,
+  }
+}
+
 export function AchievementGallery({
+  spaceId,
   pastItems,
   futureItems,
   filter,
   onDiscover,
 }: AchievementGalleryProps) {
+  const [apiExhibits, setApiExhibits] = useState<Exhibit[] | null>(null)
+
+  useEffect(() => {
+    if (!spaceId) return
+    let cancelled = false
+    getExhibits(spaceId).then((data) => {
+      if (!cancelled && data.length > 0) {
+        setApiExhibits(data)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [spaceId])
+
+  const activePast: AchievementItem[] = apiExhibits
+    ? apiExhibits.filter((item) => item.year <= 2026)
+    : pastItems
+  const activeFuture: AchievementItem[] = apiExhibits
+    ? apiExhibits.filter((item) => item.year > 2026)
+    : futureItems
+
   const showPast = filter === 'all' || filter === 'past'
   const showFuture = filter === 'all' || filter === 'future'
+
+  const handleDiscover = (item: AchievementItem) => {
+    if ('period' in item) {
+      onDiscover(item)
+    } else {
+      onDiscover(exhibitToAchievement(item))
+    }
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -56,12 +135,12 @@ export function AchievementGallery({
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {pastItems.map((item, idx) => (
+              {activePast.map((item, idx) => (
                 <AchievementCard
-                  key={item.id}
+                  key={`${item.id}-${idx}`}
                   achievement={item}
                   index={idx}
-                  onDiscover={onDiscover}
+                  onDiscover={handleDiscover}
                 />
               ))}
             </div>
@@ -108,12 +187,12 @@ export function AchievementGallery({
             </div>
 
             <div className="relative z-10 mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {futureItems.map((item, idx) => (
+              {activeFuture.map((item, idx) => (
                 <AchievementCard
-                  key={item.id}
+                  key={`${item.id}-${idx}`}
                   achievement={item}
                   index={idx}
-                  onDiscover={onDiscover}
+                  onDiscover={handleDiscover}
                 />
               ))}
             </div>

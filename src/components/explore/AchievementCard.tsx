@@ -1,20 +1,67 @@
+import type React from 'react'
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import type { MuseumAchievement } from '../../data/exploreSpaces'
+import type { MuseumAchievement, SubjectVisualId } from '../../data/exploreSpaces'
+import type { Exhibit } from '../../services/api'
 import { SubjectIllustration } from './SpaceVisuals'
 
+export type AchievementItem = Exhibit | MuseumAchievement
+
 type AchievementCardProps = {
-  achievement: MuseumAchievement
-  index: number
-  onDiscover: (achievement: MuseumAchievement) => void
+  achievement: AchievementItem
+  index?: number
+  onDiscover?: (achievement: AchievementItem) => void
+}
+
+const VALID_VISUAL_IDS: readonly SubjectVisualId[] = [
+  'ai-tutor',
+  'alone-in-universe',
+  'bioprinted-organs',
+  'black-hole-image',
+  'covid-vaccine',
+  'dark-matter',
+  'denisova-human',
+  'gravitational-waves',
+  'higgs-boson',
+  'hpv-vaccine',
+  'khan-academy',
+  'live-translation',
+  'mars-presence',
+  'nuclear-fusion',
+  'predictive-ai-medicine',
+  'remote-learning',
+]
+
+const CATEGORY_FALLBACK_VISUALS: Record<string, SubjectVisualId> = {
+  sante: 'covid-vaccine',
+  education: 'ai-tutor',
+  science: 'black-hole-image',
+  mystere: 'dark-matter',
+}
+
+function resolveVisualId(id: string, categoryStr: string): SubjectVisualId {
+  const match = VALID_VISUAL_IDS.find((v) => v === id)
+  if (match) return match
+  return CATEGORY_FALLBACK_VISUALS[categoryStr] ?? 'covid-vaccine'
 }
 
 export function AchievementCard({
   achievement,
-  index,
+  index = 0,
   onDiscover,
 }: AchievementCardProps) {
-  const isFuture = achievement.period === 'future'
+  const isMuseumAchievement = 'period' in achievement
+  const isFuture = isMuseumAchievement
+    ? achievement.period === 'future'
+    : achievement.year > 2026
+
+  const categoryStr = isMuseumAchievement ? achievement.spaceId : achievement.category
+  const badge = isMuseumAchievement ? achievement.badge : categoryStr.toUpperCase()
+  const yearDisplay = isMuseumAchievement
+    ? achievement.year ?? achievement.periodRange
+    : achievement.year
+
+  const safeVisualId = resolveVisualId(achievement.id, categoryStr)
 
   const rawX = useMotionValue(0.5)
   const rawY = useMotionValue(0.5)
@@ -53,17 +100,15 @@ export function AchievementCard({
         className={`relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border p-5 transition-shadow duration-300 ${
           isFuture
             ? 'border-dashed border-[#06B6D4]/55 bg-[#F4FCFD]/90 shadow-[0_20px_44px_-22px_rgba(6,182,212,0.4)] hover:shadow-[0_28px_56px_-18px_rgba(6,182,212,0.5)]'
-            : 'border-[#00B8B0]/30 bg-white/95 shadow-[0_20px_44px_-22px_rgba(11,31,58,0.18)] hover:border-[#00B8B0] hover:shadow-[0_28px_56px_-18px_rgba(0,184,176,0.4)]'
+            : 'border-[#00B8B0]/30 bg-[#FFFFFF]/95 shadow-[0_20px_44px_-22px_rgba(11,31,58,0.18)] hover:border-[#00B8B0] hover:shadow-[0_28px_56px_-18px_rgba(0,184,176,0.4)]'
         }`}
       >
-        {/* Reflet lumineux GPU au passage de la souris */}
         <motion.div
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           style={{ background: spotlight }}
           aria-hidden
         />
 
-        {/* Filigrane discret d'année pour le passé */}
         {achievement.year && (
           <span
             className="pointer-events-none absolute right-5 top-3 font-mono text-4xl font-bold tracking-tighter text-[#0B1F3A]/[0.05]"
@@ -81,16 +126,15 @@ export function AchievementCard({
                 : 'bg-[#0B1F3A] text-white'
             }`}
           >
-            {achievement.badge}
+            {badge}
           </span>
-
           <span className="font-mono text-xs font-bold text-[#008C85]">
-            {achievement.year ?? achievement.periodRange}
+            {yearDisplay}
           </span>
         </div>
 
         <div className="relative z-10 mt-4">
-          <SubjectIllustration id={achievement.id} isFuture={isFuture} />
+          <SubjectIllustration id={safeVisualId} isFuture={isFuture} />
         </div>
 
         <div className="relative z-10 mt-5 flex flex-1 flex-col">
@@ -101,14 +145,16 @@ export function AchievementCard({
             {achievement.description}
           </p>
 
-          <button
-            type="button"
-            onClick={() => onDiscover(achievement)}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00B8B0] to-[#06B6D4] px-4 py-3 font-display text-xs font-bold tracking-[0.18em] text-white shadow-[0_10px_24px_-8px_rgba(0,184,176,0.55)] transition hover:from-[#00A59E] hover:to-[#0891B2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00B8B0]"
-          >
-            DÉCOUVRIR
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-          </button>
+          {onDiscover && (
+            <button
+              type="button"
+              onClick={() => onDiscover(achievement)}
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00B8B0] to-[#06B6D4] px-4 py-3 font-display text-xs font-bold tracking-[0.18em] text-white shadow-[0_10px_24px_-8px_rgba(0,184,176,0.55)] transition hover:from-[#00A59E] hover:to-[#0891B2]"
+            >
+              DÉCOUVRIR
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+            </button>
+          )}
         </div>
       </motion.div>
     </motion.article>

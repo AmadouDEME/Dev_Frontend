@@ -1,0 +1,102 @@
+[
+  {
+    "year": 2006,
+    "title": "L’essor du Cloud ouvert",
+    "icon": "☁️",
+    "question": "En 2006, quelle technologie de calcul à distance à la demande a pris son essor ?",
+    "answers": ["cloud", "cloud computing", "le cloud", "informatique en nuage", "nuage"],
+    "rejects": ["disquette", "analogique"],
+    "hint": "Mot anglais qui signifie « nuage ».",
+    "fact": "Le calcul à la demande démocratise le lancement de services numériques mondiaux."
+  },
+  {
+    "year": 2007,
+    "title": "L’ère du tactile mobile",
+    "icon": "📱",
+    "question": "En 2007, quel type d'écran sans clavier physique a révolutionné le smartphone ?",
+    "answers": ["tactile", "ecran tactile", "multi-touch", "multitouch", "ecran multi-touch", "iphone"],
+    "rejects": ["stylet", "molette"],
+    "hint": "On le contrôle directement du bout des doigts (t...).",
+    "fact": "Le smartphone multi-touch place Internet, la photo et les applications dans chaque poche."
+  },
+  {
+    "year": 2009,
+    "title": "Registres distribués",
+    "icon": "🔗",
+    "question": "En 2009, sur quelle discipline mathématique repose la sécurité des registres distribués ?",
+    "answers": ["cryptographie", "crypto", "chiffrement", "bitcoin", "blockchain"],
+    "rejects": ["papier", "central"],
+    "hint": "L'art de chiffrer et sécuriser les données (c...).",
+    "fact": "Les réseaux pair-à-pair cryptographiques démontrent la validation sans autorité centrale."
+  },
+  {
+    "year": 2012,
+    "title": "Révolution CRISPR-Cas9",
+    "icon": "🧬",
+    "question": "En 2012, quelle molécule biologique les « ciseaux » CRISPR-Cas9 permettent-ils d'éditer ?",
+    "answers": ["adn", "l adn", "acide desoxyribonucleique", "genome", "genes", "crispr"],
+    "rejects": ["beton", "galaxie"],
+    "hint": "Trois lettres qui portent notre code génétique.",
+    "fact": "Les ciseaux moléculaires permettent d’éditer l’ADN avec une précision inédite."
+  },
+  {
+    "year": 2017,
+    "title": "Architecture Transformer",
+    "icon": "🤖",
+    "question": "En 2017, quel mécanisme est au cœur de l'architecture Transformer en IA ?",
+    "answers": ["attention", "auto-attention", "auto attention", "self-attention", "self attention", "transformer"],
+    "rejects": ["zip", "analogique"],
+    "hint": "Un mécanisme dit d'« auto-a... ».",
+    "fact": "Le mécanisme d’attention révolutionne la compréhension et la génération de textes et de code."
+  },
+  {
+    "year": 2019,
+    "title": "Première image d’un trou noir",
+    "icon": "🕳️",
+    "question": "En 2019, de quel objet céleste (M87*) l'Event Horizon Telescope a-t-il publié la première image ?",
+    "answers": ["trou noir", "un trou noir", "black hole", "m87"],
+    "rejects": ["etoile", "galaxie", "planete"],
+    "hint": "Même la lumière ne peut pas s'en échapper.",
+    "fact": "Un réseau mondial de radiotélescopes capture l’ombre du trou noir supermassif au centre de M87."
+  },
+  {
+    "year": 2021,
+    "title": "Télescope spatial James Webb",
+    "icon": "🔭",
+    "question": "En 2021, dans quel domaine lumineux observe principalement le télescope James Webb ?",
+    "answers": ["infrarouge", "l infrarouge", "infra rouge", "james webb", "jwst"],
+    "rejects": ["gamma", "hubble", "ultraviolet"],
+    "hint": "Juste au-delà du rouge dans le spectre lumineux (i...).",
+    "fact": "L’observatoire infrarouge révèle les premières galaxies formées après le Big Bang."
+  },
+  {
+    "year": 2026,
+    "title": "THE HUMANITY MUSEUM",
+    "icon": "🏛️",
+    "question": "En 2026, quel événement étudiant rassemble les créateurs de THE HUMANITY MUSEUM ?",
+    "answers": ["nuit de l info", "la nuit de l info", "nuit info", "ndi", "humanity museum"],
+    "rejects": ["immobilisme", "silence"],
+    "hint": "Une grande nuit dédiée à l'informatique (Nuit de l'...).",
+    "fact": "Une génération de créateurs relie 40 ans d’histoire humaine entre mémoire et futur."
+  },
+  {
+    "year": 2036,
+    "title": "Cryptographie post-quantique",
+    "icon": "🛡️",
+    "question": "En 2036, face à quel type d'ordinateur la cryptographie post-quantique protège-t-elle nos données ?",
+    "answers": ["quantique", "ordinateur quantique", "calculateurs quantiques", "ordinateurs quantiques"],
+    "rejects": ["spam", "boulier"],
+    "hint": "C'est déjà dans le nom du thème (post-q...).",
+    "fact": "Les communications mondiales basculent vers des protocoles résistants aux ordinateurs quantiques."
+  },
+  {
+    "year": 2046,
+    "title": "Mémoire partagée de l’humanité",
+    "icon": "✨",
+    "question": "En 2046, quel est le véritable moteur du progrès entre 2006 et 2046 selon le musée ?",
+    "answers": ["intelligence collective", "intelligence humaine", "humanite", "collectif", "humain", "collaboration", "cooperation"],
+    "rejects": ["chance", "immobilisme"],
+    "hint": "L'intelligence c... des humains réunis.",
+    "fact": "Quarante années d’innovations montrent que la technologie prend sens au service de l’humain."
+  }
+]

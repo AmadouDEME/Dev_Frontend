@@ -4,9 +4,12 @@ import './index.css'
 import './styles/theme.css'
 import './styles/animations.css'
 import App from './App.tsx'
+import { LoaderProvider } from './loader/LoaderContext'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <LoaderProvider options={{ drink: 'espresso' }}>
+      <App />
+    </LoaderProvider>
   </StrictMode>,
 )
