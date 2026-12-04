@@ -1,0 +1,7 @@
+/* Animations réutilisables — les keyframes principaux sont aussi dans index.css. */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
