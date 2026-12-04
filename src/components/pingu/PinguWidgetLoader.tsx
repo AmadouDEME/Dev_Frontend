@@ -18,8 +18,11 @@ function getPinguApiBase(): string {
   return configured.replace(/\/$/, '')
 }
 
-function loadWidgetScript(onError: () => void) {
-  if (window.PinguGame) return
+function loadWidgetScript(onLoad?: () => void, onError?: () => void) {
+  if (window.PinguGame) {
+    onLoad?.()
+    return
+  }
   const existing = document.getElementById(SCRIPT_ID)
   if (existing) existing.remove()
 
@@ -31,7 +34,8 @@ function loadWidgetScript(onError: () => void) {
   script.dataset.api = apiBase
   script.dataset.trigger = '#pingu-icon, [data-pingu-trigger]'
   script.dataset.sprite = '/pingu-kps.png'
-  script.onerror = () => onError()
+  script.onload = () => onLoad?.()
+  script.onerror = () => onError?.()
   document.body.appendChild(script)
 }
 
@@ -39,7 +43,7 @@ export function PinguWidgetLoader() {
   const [backendOffline, setBackendOffline] = useState(false)
 
   useEffect(() => {
-    loadWidgetScript(() => setBackendOffline(true))
+    loadWidgetScript(() => setBackendOffline(false))
 
     const onTriggerClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null
@@ -52,8 +56,13 @@ export function PinguWidgetLoader() {
       }
 
       event.preventDefault()
-      setBackendOffline(true)
-      loadWidgetScript(() => setBackendOffline(true))
+      loadWidgetScript(
+        () => {
+          setBackendOffline(false)
+          window.PinguGame?.open()
+        },
+        () => setBackendOffline(true),
+      )
     }
 
     document.addEventListener('click', onTriggerClick)
@@ -61,6 +70,16 @@ export function PinguWidgetLoader() {
       document.removeEventListener('click', onTriggerClick)
     }
   }, [])
+
+  const handleRetry = () => {
+    loadWidgetScript(
+      () => {
+        setBackendOffline(false)
+        window.PinguGame?.open()
+      },
+      () => setBackendOffline(true),
+    )
+  }
 
   if (!backendOffline) return null
 
@@ -71,12 +90,17 @@ export function PinguWidgetLoader() {
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-bold text-[#008C85]">🐧 Serveur du jeu Pingu non détecté</p>
+          <p className="font-bold text-[#008C85]">🐧 Jeu Pingu indisponible</p>
           <p className="mt-1 text-[#1E3A5F]">
-            Démarrez le backend avec <code className="rounded bg-[#E6FAF8] px-1 py-0.5 text-[#008C85]">npm run dev:pingu</code>{' '}
-            (ou configurez <code className="rounded bg-[#E6FAF8] px-1 py-0.5 text-[#008C85]">VITE_PINGU_API</code>), puis
-            cliquez à nouveau sur l’icône du pingouin.
+            Impossible de joindre le serveur du jeu pour le moment.
           </p>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="mt-2.5 inline-flex items-center rounded-full bg-[#00B8B0] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#00A39C]"
+          >
+            Réessayer
+          </button>
         </div>
         <button
           type="button"
