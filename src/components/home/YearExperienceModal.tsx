@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calendar, CheckCircle2, Sparkles, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Calendar, Sparkles, X } from 'lucide-react'
+import { useEffect } from 'react'
 import { getAchievementForWheelYear } from '../../data/exploreSpaces'
 import { SubjectIllustration } from '../explore/SpaceVisuals'
 
@@ -19,12 +19,6 @@ export function YearExperienceModal({
   completedYears,
   onCompleteYear,
 }: YearExperienceModalProps) {
-  const [chosenAnswer, setChosenAnswer] = useState<number | null>(null)
-
-  useEffect(() => {
-    setChosenAnswer(null)
-  }, [year])
-
   useEffect(() => {
     if (year === null) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -34,18 +28,15 @@ export function YearExperienceModal({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [year, onClose])
 
-  const entry = year !== null ? getAchievementForWheelYear(year) : null
-  const isAlreadyDone = year !== null && completedYears.includes(year)
-  const isQuizValidated =
-    entry !== null && (isAlreadyDone || chosenAnswer === entry.quiz.answerIndex)
-
-  const handleSelectChoice = (idx: number) => {
-    if (!entry || year === null) return
-    setChosenAnswer(idx)
-    if (idx === entry.quiz.answerIndex) {
+  // L'année affichée est validée automatiquement (plus de quiz)
+  useEffect(() => {
+    if (year !== null && !completedYears.includes(year)) {
       onCompleteYear(year)
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year])
+
+  const entry = year !== null ? getAchievementForWheelYear(year) : null
 
   return (
     <AnimatePresence>
@@ -124,49 +115,9 @@ export function YearExperienceModal({
               {entry.achievement.description}
             </p>
 
-            {/* Zone Quiz */}
-            <div className="mt-5 rounded-2xl border border-[#00B8B0]/30 bg-[#F4FCFB] p-4">
-              <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#008C85]">
-                Défi {year} • Mise ×{stake}
-              </p>
-              <p className="mt-1.5 text-sm font-semibold text-[#0B1F3A]">
-                {entry.quiz.question}
-              </p>
-
-              <div className="mt-3 flex flex-col gap-2">
-                {entry.quiz.choices.map((choice, idx) => {
-                  const isChosen = chosenAnswer === idx
-                  const isCorrect = idx === entry.quiz.answerIndex
-                  const showResult = chosenAnswer !== null
-
-                  return (
-                    <button
-                      key={choice}
-                      type="button"
-                      onClick={() => handleSelectChoice(idx)}
-                      className={`flex items-center justify-between rounded-xl border px-4 py-2.5 text-left text-xs font-medium transition sm:text-sm ${
-                        showResult && isCorrect
-                          ? 'border-[#00B8B0] bg-[#DCF8F6] text-[#0B1F3A]'
-                          : showResult && isChosen && !isCorrect
-                            ? 'border-rose-300 bg-rose-50 text-rose-900'
-                            : 'border-[#00B8B0]/25 bg-white text-[#0B1F3A] hover:border-[#00B8B0] hover:bg-[#EBFBF9]'
-                      }`}
-                    >
-                      <span>{choice}</span>
-                      {showResult && isCorrect && (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#008C85]" aria-hidden />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {isQuizValidated && (
-                <p className="mt-3 text-xs font-semibold text-[#008C85]">
-                  Année validée (+{10 * stake} XP, +{stake} jeton{stake > 1 ? 's' : ''}).
-                </p>
-              )}
-            </div>
+            <p className="mt-4 text-xs font-semibold text-[#008C85]">
+              Année validée (+{10 * stake} XP, +{stake} jeton{stake > 1 ? 's' : ''}).
+            </p>
 
             <div className="mt-5 flex justify-end border-t border-[#00B8B0]/15 pt-4">
               <button
