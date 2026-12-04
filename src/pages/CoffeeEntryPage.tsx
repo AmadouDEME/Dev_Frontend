@@ -1,7 +1,7 @@
 import { Coffee, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { LithaLoader } from 'litha-coffee-loader/react'
-import type { CoffeeDrink } from 'litha-coffee-loader'
+import { LithaLoader } from '@amadoudeme/litha-coffee-loader/react'
+import type { CoffeeDrink } from '@amadoudeme/litha-coffee-loader'
 import logoKpsPingu from '../assets/logos/LOGO_KPS_PINGU.png'
 
 const BREW_DURATION_MS = 8_000

@@ -1,5 +1,5 @@
 import axios, { type AxiosRequestConfig } from 'axios'
-import type { CoffeeLoader } from 'litha-coffee-loader'
+import type { CoffeeLoader } from '@amadoudeme/litha-coffee-loader'
 import type { LoaderContextValue } from '../loader/loaderContextInstance'
 
 type LoaderLike = Pick<CoffeeLoader | LoaderContextValue, 'start' | 'stop' | 'setProgress'>

@@ -1,4 +1,4 @@
-import { LithaLoader } from 'litha-coffee-loader/react'
+import { LithaLoader } from '@amadoudeme/litha-coffee-loader/react'
 import { siteConfig } from '../../config/site'
 
 type LoadingExperienceProps = {

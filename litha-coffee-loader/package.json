@@ -1,5 +1,5 @@
 {
-  "name": "litha-coffee-loader",
+  "name": "@amadoudeme/litha-coffee-loader",
   "version": "0.1.0",
   "description": "Lightweight, accessible Litha Espresso coffee machine modal loader (Web Component + JS API + optional React wrapper).",
   "type": "module",
@@ -41,7 +41,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/AmadouDEME/litha-coffee-loader.git"
+    "url": "git+https://github.com/AmadouDEME/litha-coffee-loader.git"
   },
   "homepage": "https://github.com/AmadouDEME/litha-coffee-loader#readme",
   "scripts": {

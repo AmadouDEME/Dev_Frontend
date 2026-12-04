@@ -1,4 +1,4 @@
-# litha-coffee-loader
+# @amadoudeme/litha-coffee-loader
 
 Modale de chargement SVG animée aux couleurs et valeurs de **Litha Espresso** (Nuit de l'Info).  
 Conçue en **Web Component natif** (`<litha-coffee-loader>` + Shadow DOM) avec une API JavaScript légère, zéro dépendance runtime, compatible SSR et prête pour **React, Vue, Angular et HTML pur**.
@@ -23,13 +23,13 @@ Conçue en **Web Component natif** (`<litha-coffee-loader>` + Shadow DOM) avec u
 ### Via npm
 
 ```bash
-npm install litha-coffee-loader
+npm install @amadoudeme/litha-coffee-loader
 ```
 
 ### Via balise `<script>` (UMD / CDN)
 
 ```html
-<script src="https://unpkg.com/litha-coffee-loader/dist/litha-coffee-loader.umd.cjs"></script>
+<script src="https://unpkg.com/@amadoudeme/litha-coffee-loader/dist/litha-coffee-loader.umd.cjs"></script>
 <script>
   const loader = new LithaCoffeeLoader.CoffeeLoader({ drink: 'espresso' });
   loader.start();
@@ -44,7 +44,7 @@ npm install litha-coffee-loader
 ### Mode indéterminé (appel réseau)
 
 ```js
-import { CoffeeLoader } from 'litha-coffee-loader';
+import { CoffeeLoader } from '@amadoudeme/litha-coffee-loader';
 
 const loader = new CoffeeLoader({ drink: 'espresso' });
 
@@ -60,7 +60,7 @@ try {
 ### Mode déterminé (progression réelle)
 
 ```js
-import { CoffeeLoader } from 'litha-coffee-loader';
+import { CoffeeLoader } from '@amadoudeme/litha-coffee-loader';
 
 const loader = new CoffeeLoader({ drink: 'cappuccino' });
 loader.start({ determinate: true });
@@ -122,10 +122,10 @@ litha-coffee-loader {
 
 ## Intégration dans les frameworks
 
-### React (wrapper inclus `litha-coffee-loader/react`)
+### React (wrapper inclus `@amadoudeme/litha-coffee-loader/react`)
 
 ```jsx
-import { LithaLoader, useCoffeeLoader } from 'litha-coffee-loader/react';
+import { LithaLoader, useCoffeeLoader } from '@amadoudeme/litha-coffee-loader/react';
 
 // Approche déclarative
 function App({ isFetching, progress }) {
@@ -154,7 +154,7 @@ function FetchButton() {
 ```vue
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
-import { CoffeeLoader } from 'litha-coffee-loader';
+import { CoffeeLoader } from '@amadoudeme/litha-coffee-loader';
 
 const loader = new CoffeeLoader({ drink: 'espresso' });
 onMounted(() => loader.start());

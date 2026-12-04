@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { CoffeeDrink, StartOptions } from 'litha-coffee-loader'
+import type { CoffeeDrink, StartOptions } from '@amadoudeme/litha-coffee-loader'
 
 export type LoaderContextValue = {
   start: (options?: StartOptions) => void

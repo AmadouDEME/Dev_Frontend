@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { Coffee, X } from 'lucide-react'
 import { useRef, useState } from 'react'
-import type { CoffeeDrink } from 'litha-coffee-loader'
+import type { CoffeeDrink } from '@amadoudeme/litha-coffee-loader'
 import { MuseumThemeView } from '../components/explore/MuseumThemeView'
 import { ExploreSection } from '../components/home/ExploreSection'
 import { HomeHeader } from '../components/home/HomeHeader'

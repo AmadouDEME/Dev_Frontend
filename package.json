@@ -12,6 +12,7 @@
     "dev:pingu": "node pingu-game/backend/server.js"
   },
   "dependencies": {
+    "@amadoudeme/litha-coffee-loader": "file:litha-coffee-loader/amadoudeme-litha-coffee-loader-0.1.0.tgz",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "axios": "^1.7.9",
@@ -19,7 +20,6 @@
     "framer-motion": "^11.18.2",
     "html2canvas": "^1.4.1",
     "leaflet": "^1.9.4",
-    "litha-coffee-loader": "file:litha-coffee-loader/litha-coffee-loader-0.1.0.tgz",
     "lucide-react": "^1.86.0",
     "react": "^18.3.1",
     "react-chartjs-2": "^5.3.0",

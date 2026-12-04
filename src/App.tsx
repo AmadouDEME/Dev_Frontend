@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import type { CoffeeDrink } from 'litha-coffee-loader'
+import type { CoffeeDrink } from '@amadoudeme/litha-coffee-loader'
 import { siteConfig } from './config/site'
 import { PinguWidgetLoader } from './components/pingu/PinguWidgetLoader'
 import { CoffeeEntryPage } from './pages/CoffeeEntryPage'

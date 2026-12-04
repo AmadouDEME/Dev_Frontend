@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { CoffeeLoader, type CoffeeDrink, type CoffeeLoaderOptions, type StartOptions } from 'litha-coffee-loader'
+import { CoffeeLoader, type CoffeeDrink, type CoffeeLoaderOptions, type StartOptions } from '@amadoudeme/litha-coffee-loader'
 import { LoaderContext } from './loaderContextInstance'
 
 type LoaderProviderProps = {
