@@ -25,7 +25,16 @@
     api: (ds.api || (script && script.src ? new URL(script.src).origin : '')).replace(/\/$/, ''),
     trigger: ds.trigger || '#pingu-icon, [data-pingu-trigger], .pingu-icon',
     sprite: ds.sprite || '', // URL de l'image officielle de Pingu (mascotte KPS), sinon SVG intégré
+    // Mode démo hors-ligne (aperçu sans serveur) : URL d'un floors.json public.
+    // ⚠ Les réponses sont alors visibles dans le navigateur : à n'utiliser que pour une démo.
+    demo: ds.demo || '',
   };
+
+  // ---------- Lien avec le musée : récompenses en jetons ----------
+  // L'application écoute window "pingu:reward" pour créditer les jetons de la roue.
+  function reward(kind, detail) {
+    try { window.dispatchEvent(new CustomEvent('pingu:reward', { detail: Object.assign({ kind: kind }, detail || {}) })); } catch (e) { /* ignore */ }
+  }
 
   // ---------- Constantes de jeu ----------
   var FH = 380;        // hauteur d'un étage
@@ -168,7 +177,58 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
+  // ---------- Moteur local (mode démo uniquement) ----------
+  var DEMO = { floors: null, s: null, board: [] };
+  function norm(str) {
+    var STOP = { le: 1, la: 1, les: 1, l: 1, un: 1, une: 1, des: 1, de: 1, du: 1, d: 1, au: 1, aux: 1, c: 1, est: 1, the: 1, a: 1, an: 1, of: 1 };
+    return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[’'`]/g, ' ').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w && !STOP[w]; }).join(' ');
+  }
+  function lev(a, b) {
+    var prev = [], i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) { var cur = [i]; for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+    return prev[b.length];
+  }
+  function demoCorrect(ans, f) {
+    var g = norm(ans); if (!g) return false;
+    if ((f.rejects || []).map(norm).some(function (r) { return r && (g === r || (' ' + g + ' ').indexOf(' ' + r + ' ') >= 0); })) return false;
+    return f.answers.some(function (raw) {
+      var e = norm(raw); if (!e) return false;
+      if (g === e || ((' ' + g + ' ').indexOf(' ' + e + ' ') >= 0 && g.length <= e.length + 25)) return true;
+      var tol = e.length <= 4 ? 0 : e.length <= 10 ? 1 : 2;
+      return lev(g.replace(/\s/g, ''), e.replace(/\s/g, '')) <= tol;
+    });
+  }
+  function demoApi(path, body) {
+    var load = DEMO.floors ? Promise.resolve(DEMO.floors) : fetch(CFG.demo).then(function (r) { return r.json(); }).then(function (f) { DEMO.floors = f.sort(function (a, b) { return a.year - b.year; }); return DEMO.floors; });
+    return load.then(function (floors) {
+      var pub = floors.map(function (f, i) { return { index: i, year: f.year, title: f.title, icon: f.icon, question: f.question }; });
+      if (path === '/api/game/start') { DEMO.s = { unlocked: 0, lives: 3, score: 0, wrong: 0, t0: Date.now(), end: 0 }; return { sessionId: 'demo', lives: 3, floors: pub }; }
+      if (path === '/api/game/leaderboard') return { leaderboard: DEMO.board };
+      var s = DEMO.s;
+      if (path === '/api/game/answer') {
+        var f = floors[body.floor];
+        if (demoCorrect(body.answer, f)) {
+          s.score += 100 + Math.max(0, 50 - 20 * s.wrong); s.unlocked++; s.wrong = 0;
+          var fin = s.unlocked === floors.length; if (fin) s.end = Date.now();
+          return { correct: true, fact: f.fact, score: s.score, unlocked: s.unlocked, finished: fin };
+        }
+        s.lives--; s.wrong++;
+        return { correct: false, lives: s.lives, gameOver: s.lives <= 0, hint: f.hint, score: s.score };
+      }
+      if (path === '/api/game/score') {
+        var sec = Math.round((s.end - s.t0) / 1000);
+        var total = s.score + body.fish * 10 + Math.max(0, 300 - sec) + s.lives * 50;
+        DEMO.board.push({ name: String(body.name || 'Anonyme').slice(0, 20), score: total, seconds: sec });
+        DEMO.board.sort(function (a, b) { return b.score - a.score; });
+        return { total: total, seconds: sec, rank: 1 + DEMO.board.findIndex(function (e) { return e.score === total; }), leaderboard: DEMO.board };
+      }
+      throw new Error('Route inconnue (démo)');
+    });
+  }
+
   function api(path, body) {
+    if (CFG.demo) return demoApi(path, body);
     var ctrl = new AbortController();
     var t = setTimeout(function () { ctrl.abort(); }, 8000);
     return fetch(CFG.api + path, {
@@ -473,7 +533,7 @@
       // poissons
       f.fish.forEach(function (fe) {
         if (!fe.classList.contains('taken') && overlap(rel(fe))) {
-          fe.classList.add('taken'); S.fish++; renderHUD(); toast('+1 🐟', 900);
+          fe.classList.add('taken'); S.fish++; renderHUD(); toast('+1 🐟 · +1 jeton', 900); reward('fish');
         }
       });
       // bugs
@@ -544,6 +604,7 @@
         appendChat(it, 'ok', '🐧 Bravo ! ' + r.fact + ' L’échelle vers l’étage supérieur est ouverte !');
         it.input.disabled = true; it.input.blur();
         it.ladder.classList.add('open');
+        reward('floor', { year: it.f.year });
         toast(it.i === S.n - 1 ? 'Bravo ! L\'échelle mène au toit du musée 🏁' : 'Quiz réussi ! Grimpe à l\'échelle avec ↑', 2600);
       } else {
         S.lives = r.lives;
@@ -568,6 +629,7 @@
 
   function reachRoof() {
     S.finished = true;
+    reward('roof');
     var pd = S.roof.podium;
     pd.querySelector('[data-r="score"]').textContent = 'Score : ' + S.score + ' ⭐ · ' + S.fish + ' 🐟 · ' + S.lives + ' ❤️';
     pd.querySelectorAll('input,button').forEach(function (b) { b.disabled = false; });

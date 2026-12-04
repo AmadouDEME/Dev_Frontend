@@ -1,102 +1,102 @@
 [
   {
     "year": 2006,
-    "title": "L’essor du Cloud ouvert",
-    "icon": "☁️",
-    "question": "En 2006, quelle technologie de calcul à distance à la demande a pris son essor ?",
-    "answers": ["cloud", "cloud computing", "le cloud", "informatique en nuage", "nuage"],
-    "rejects": ["disquette", "analogique"],
-    "hint": "Mot anglais qui signifie « nuage ».",
-    "fact": "Le calcul à la demande démocratise le lancement de services numériques mondiaux."
+    "title": "Le premier vaccin contre un cancer",
+    "icon": "💉",
+    "question": "En 2006, un vaccin protège enfin contre un virus qui cause un cancer. Comment s'appelle ce virus (3 lettres) ?",
+    "answers": ["hpv", "papillomavirus", "papillomavirus humain", "papilloma"],
+    "rejects": ["vih", "covid", "grippe"],
+    "hint": "Papilloma… en trois lettres : H, P, …",
+    "fact": "Le vaccin contre le HPV protège contre la plupart des cancers du col de l'utérus."
   },
   {
     "year": 2007,
-    "title": "L’ère du tactile mobile",
-    "icon": "📱",
-    "question": "En 2007, quel type d'écran sans clavier physique a révolutionné le smartphone ?",
-    "answers": ["tactile", "ecran tactile", "multi-touch", "multitouch", "ecran multi-touch", "iphone"],
-    "rejects": ["stylet", "molette"],
-    "hint": "On le contrôle directement du bout des doigts (t...).",
-    "fact": "Le smartphone multi-touch place Internet, la photo et les applications dans chaque poche."
-  },
-  {
-    "year": 2009,
-    "title": "Registres distribués",
-    "icon": "🔗",
-    "question": "En 2009, sur quelle discipline mathématique repose la sécurité des registres distribués ?",
-    "answers": ["cryptographie", "crypto", "chiffrement", "bitcoin", "blockchain"],
-    "rejects": ["papier", "central"],
-    "hint": "L'art de chiffrer et sécuriser les données (c...).",
-    "fact": "Les réseaux pair-à-pair cryptographiques démontrent la validation sans autorité centrale."
+    "title": "La fibre arrive dans les maisons",
+    "icon": "💡",
+    "question": "En 2007, Internet arrive dans les maisons par un fil de verre plus fin qu'un cheveu. Comment s'appelle-t-il ?",
+    "answers": ["fibre", "fibre optique", "la fibre", "ftth"],
+    "rejects": ["cuivre", "adsl", "cable"],
+    "hint": "On dit « la f… optique ».",
+    "fact": "Un seul fil de fibre peut transporter des milliers de films en même temps."
   },
   {
     "year": 2012,
-    "title": "Révolution CRISPR-Cas9",
-    "icon": "🧬",
-    "question": "En 2012, quelle molécule biologique les « ciseaux » CRISPR-Cas9 permettent-ils d'éditer ?",
-    "answers": ["adn", "l adn", "acide desoxyribonucleique", "genome", "genes", "crispr"],
-    "rejects": ["beton", "galaxie"],
-    "hint": "Trois lettres qui portent notre code génétique.",
-    "fact": "Les ciseaux moléculaires permettent d’éditer l’ADN avec une précision inédite."
+    "title": "La particule qui donne la masse",
+    "icon": "⚛️",
+    "question": "En 2012, le CERN découvre la particule qui explique pourquoi la matière a une masse. Le boson de… ?",
+    "answers": ["higgs", "boson de higgs", "le boson de higgs"],
+    "rejects": ["einstein", "newton"],
+    "hint": "Le nom d'un physicien britannique : Peter H…",
+    "fact": "Peter Higgs avait prédit cette particule 48 ans plus tôt."
   },
   {
-    "year": 2017,
-    "title": "Architecture Transformer",
-    "icon": "🤖",
-    "question": "En 2017, quel mécanisme est au cœur de l'architecture Transformer en IA ?",
-    "answers": ["attention", "auto-attention", "auto attention", "self-attention", "self attention", "transformer"],
-    "rejects": ["zip", "analogique"],
-    "hint": "Un mécanisme dit d'« auto-a... ».",
-    "fact": "Le mécanisme d’attention révolutionne la compréhension et la génération de textes et de code."
+    "year": 2015,
+    "title": "L'espace-temps vibre",
+    "icon": "🌊",
+    "question": "En 2015, LIGO capte des ondes venues de deux trous noirs, prédites par Einstein. Ce sont des ondes… ?",
+    "answers": ["gravitationnelles", "ondes gravitationnelles", "gravitationnelle"],
+    "rejects": ["radio", "sonores", "electromagnetiques"],
+    "hint": "Elles viennent de la gravité (g…).",
+    "fact": "Le signal avait voyagé 1,3 milliard d'années avant d'arriver sur Terre."
   },
   {
     "year": 2019,
-    "title": "Première image d’un trou noir",
-    "icon": "🕳️",
-    "question": "En 2019, de quel objet céleste (M87*) l'Event Horizon Telescope a-t-il publié la première image ?",
-    "answers": ["trou noir", "un trou noir", "black hole", "m87"],
-    "rejects": ["etoile", "galaxie", "planete"],
-    "hint": "Même la lumière ne peut pas s'en échapper.",
-    "fact": "Un réseau mondial de radiotélescopes capture l’ombre du trou noir supermassif au centre de M87."
+    "title": "La première photo d'un trou noir",
+    "icon": "📷",
+    "question": "En 2019, des télescopes du monde entier photographient pour la première fois… un trou quoi ?",
+    "answers": ["noir", "trou noir", "un trou noir"],
+    "rejects": ["blanc", "de ver"],
+    "hint": "Il avale même la lumière : il est tout n…",
+    "fact": "Ce trou noir pèse 6,5 milliards de fois le Soleil."
   },
   {
     "year": 2021,
-    "title": "Télescope spatial James Webb",
-    "icon": "🔭",
-    "question": "En 2021, dans quel domaine lumineux observe principalement le télescope James Webb ?",
-    "answers": ["infrarouge", "l infrarouge", "infra rouge", "james webb", "jwst"],
-    "rejects": ["gamma", "hubble", "ultraviolet"],
-    "hint": "Juste au-delà du rouge dans le spectre lumineux (i...).",
-    "fact": "L’observatoire infrarouge révèle les premières galaxies formées après le Big Bang."
+    "title": "Un vaccin pour les enfants d'Afrique",
+    "icon": "🦟",
+    "question": "En 2021, l'OMS recommande le premier vaccin contre une maladie transmise par les moustiques. Laquelle ?",
+    "answers": ["paludisme", "malaria", "le paludisme"],
+    "rejects": ["covid", "grippe", "rougeole"],
+    "hint": "On l'appelle aussi « malaria ».",
+    "fact": "Le paludisme tuait encore un enfant presque chaque minute."
   },
   {
     "year": 2026,
-    "title": "THE HUMANITY MUSEUM",
-    "icon": "🏛️",
-    "question": "En 2026, quel événement étudiant rassemble les créateurs de THE HUMANITY MUSEUM ?",
-    "answers": ["nuit de l info", "la nuit de l info", "nuit info", "ndi", "humanity museum"],
-    "rejects": ["immobilisme", "silence"],
-    "hint": "Une grande nuit dédiée à l'informatique (Nuit de l'...).",
-    "fact": "Une génération de créateurs relie 40 ans d’histoire humaine entre mémoire et futur."
+    "title": "La 20e Nuit de l'Info",
+    "icon": "🌙",
+    "question": "En 2026, des milliers d'étudiants codent jusqu'au lever du soleil pour la 20e fois. Quel est cet événement ?",
+    "answers": ["nuit de l info", "la nuit de l info", "nuit de linfo", "ndi"],
+    "rejects": ["hackathon", "jour de l info"],
+    "hint": "Elle se passe… la nuit !",
+    "fact": "La toute première Nuit de l'Info a eu lieu en 2007."
   },
   {
-    "year": 2036,
-    "title": "Cryptographie post-quantique",
-    "icon": "🛡️",
-    "question": "En 2036, face à quel type d'ordinateur la cryptographie post-quantique protège-t-elle nos données ?",
-    "answers": ["quantique", "ordinateur quantique", "calculateurs quantiques", "ordinateurs quantiques"],
-    "rejects": ["spam", "boulier"],
-    "hint": "C'est déjà dans le nom du thème (post-q...).",
-    "fact": "Les communications mondiales basculent vers des protocoles résistants aux ordinateurs quantiques."
+    "year": 2030,
+    "title": "Toutes les écoles connectées",
+    "icon": "🏫",
+    "question": "Futur possible, 2030 : toutes les écoles du monde sont reliées au réseau. Lequel ?",
+    "answers": ["internet", "le web", "web", "reseau internet"],
+    "rejects": ["telephone", "radio"],
+    "hint": "Vous l'utilisez en ce moment même (I…).",
+    "fact": "C'est l'objectif réel de l'initiative Giga (UNICEF et UIT)."
+  },
+  {
+    "year": 2040,
+    "title": "Une petite étoile sur Terre",
+    "icon": "☀️",
+    "question": "Futur possible, 2040 : on produit de l'électricité comme le Soleil, en collant des atomes. C'est la… ?",
+    "answers": ["fusion", "fusion nucleaire", "la fusion"],
+    "rejects": ["fission", "charbon", "petrole"],
+    "hint": "Le contraire de la fission (f…).",
+    "fact": "Le réacteur international ITER est en construction en France."
   },
   {
     "year": 2046,
-    "title": "Mémoire partagée de l’humanité",
-    "icon": "✨",
-    "question": "En 2046, quel est le véritable moteur du progrès entre 2006 et 2046 selon le musée ?",
-    "answers": ["intelligence collective", "intelligence humaine", "humanite", "collectif", "humain", "collaboration", "cooperation"],
-    "rejects": ["chance", "immobilisme"],
-    "hint": "L'intelligence c... des humains réunis.",
-    "fact": "Quarante années d’innovations montrent que la technologie prend sens au service de l’humain."
+    "title": "Le musée ouvert à tous",
+    "icon": "🏛️",
+    "question": "2046 : le savoir est expliqué simplement à tous. Dans quel lieu sommes-nous en ce moment ?",
+    "answers": ["musee", "le musee", "musee des reussites", "un musee"],
+    "rejects": ["ecole", "bibliotheque"],
+    "hint": "Un lieu avec des œuvres et des salles (m…).",
+    "fact": "Bravo, tu as grimpé tout le musée des réussites de l'Humanité !"
   }
 ]
