@@ -12,7 +12,7 @@ export function HomePage() {
   const [tokens, setTokens] = useState(0)
   const [completedYears, setCompletedYears] = useState<number[]>([])
 
-  const [exploreOpen, setExploreOpen] = useState(false)
+  const [exploreOpen, setExploreOpen] = useState(true)
   const [selectedSpace, setSelectedSpace] = useState<SpaceId | null>(null)
   const [selectedYear, setSelectedYear] = useState(2026)
   const [stake, setStake] = useState<StakeMultiplier>(2)

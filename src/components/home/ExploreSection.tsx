@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Compass } from 'lucide-react'
+import museumLogo from '../../assets/logos/museum-logo.png'
 import { MUSEUM_SPACES, type SpaceId } from './museumSpaces'
 
 type ExploreSectionProps = {
@@ -89,23 +89,22 @@ export function ExploreSection({
               type="button"
               onClick={onToggleExplore}
               aria-expanded={isOpen}
+              aria-label="Explorer le musée"
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.95 }}
-              className="relative flex h-32 w-32 flex-col items-center justify-center gap-1.5 rounded-full border-4 border-white bg-gradient-to-br from-[#00C7BE] via-[#00B8B0] to-[#06B6D4] font-display text-white shadow-[0_18px_38px_-8px_rgba(0,184,176,0.6),inset_0_2px_6px_rgba(255,255,255,0.45)] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00B8B0] sm:h-36 sm:w-36"
+              className="relative flex h-32 w-32 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-[#00C7BE] via-[#00B8B0] to-[#06B6D4] font-display text-white shadow-[0_18px_38px_-8px_rgba(0,184,176,0.6),inset_0_2px_6px_rgba(255,255,255,0.45)] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00B8B0] sm:h-36 sm:w-36"
             >
               <span
                 className="pointer-events-none absolute inset-1.5 rounded-full border border-white/35"
                 aria-hidden
               />
-              <Compass
-                className={`h-6 w-6 transition-transform duration-500 ${
-                  isOpen ? 'rotate-45' : ''
+              <img
+                src={museumLogo}
+                alt="Logo du musée"
+                className={`h-24 w-24 object-contain transition-transform duration-500 sm:h-28 sm:w-28 ${
+                  isOpen ? 'scale-110' : ''
                 }`}
-                aria-hidden
               />
-              <span className="text-xs font-bold tracking-[0.22em] sm:text-sm">
-                EXPLORER
-              </span>
             </motion.button>
           </div>
 
