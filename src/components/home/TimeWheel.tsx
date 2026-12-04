@@ -1,23 +1,28 @@
 import { motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Play, RotateCcw } from 'lucide-react'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { Play } from 'lucide-react'
+import { useCallback, useEffect, forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react'
 
 const START_YEAR = 2006
 const END_YEAR = 2046
-const DEFAULT_YEAR = 2026
 const TOTAL_YEARS = END_YEAR - START_YEAR + 1 // 41 années : 2006 à 2046
 const YEARS = Array.from({ length: TOTAL_YEARS }, (_, i) => START_YEAR + i)
 const STEP_DEG = 360 / TOTAL_YEARS
+const SPIN_DURATION_MS = 3000
 
 const CENTER = 230
 const LABEL_R = 190
 const TICK_OUTER_R = 165
 
+export type StakeMultiplier = 1 | 2 | 3
+
 type TimeWheelProps = {
   selectedYear: number
   onSelectYear: (year: number) => void
-  onPlay: () => void
+  onLandRandomYear: (year: number) => void
+  stake: StakeMultiplier
+  onChangeStake: (stake: StakeMultiplier) => void
   completedYears: number[]
+  targetYear?: number // Année cible optionnelle (pour les tours multiples)
 }
 
 function normalizeAngle(deg: number) {
@@ -28,13 +33,27 @@ function shortestAngleDiff(from: number, to: number) {
   return ((to - from + 540) % 360) - 180
 }
 
-export function TimeWheel({
-  selectedYear,
-  onSelectYear,
-  onPlay,
-  completedYears,
-}: TimeWheelProps) {
+export interface TimeWheelRef {
+  spinRandom: () => void
+}
+
+export const TimeWheel = forwardRef<TimeWheelRef, TimeWheelProps>(
+  function TimeWheel(
+    {
+      selectedYear,
+      onSelectYear,
+      onLandRandomYear,
+      stake,
+      onChangeStake,
+      completedYears,
+      targetYear,
+    }: TimeWheelProps,
+    ref: React.Ref<TimeWheelRef>,
+  ) {
   const svgRef = useRef<SVGSVGElement>(null)
+  const rafRef = useRef<number | null>(null)
+  const modalTimerRef = useRef<number | null>(null)
+  const rotationRef = useRef(-((selectedYear - START_YEAR) * STEP_DEG))
   const dragState = useRef<{ active: boolean; lastAngle: number; accumRot: number }>({
     active: false,
     lastAngle: 0,
@@ -42,16 +61,34 @@ export function TimeWheel({
   })
 
   const [isDragging, setIsDragging] = useState(false)
-  const [liveRotation, setLiveRotation] = useState(-((selectedYear - START_YEAR) * STEP_DEG))
+  const [isSpinning, setIsSpinning] = useState(false)
+  const [rotation, setRotation] = useState(-((selectedYear - START_YEAR) * STEP_DEG))
+  const [needleTilt, setNeedleTilt] = useState(0)
 
-  const targetSnapRotation = useMemo(() => {
+  const setSyncedRotation = useCallback((nextRot: number) => {
+    rotationRef.current = nextRot
+    setRotation(nextRot)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      if (modalTimerRef.current !== null) window.clearTimeout(modalTimerRef.current)
+    }
+  }, [])
+
+  // Synchroniser quand l'année change manuellement (clic/flèche/modal) hors drag et hors tirage
+  const prevYearRef = useRef(selectedYear)
+  useEffect(() => {
+    if (isDragging || isSpinning || prevYearRef.current === selectedYear) {
+      prevYearRef.current = selectedYear
+      return
+    }
+    prevYearRef.current = selectedYear
     const baseTarget = -((selectedYear - START_YEAR) * STEP_DEG)
-    const diff = shortestAngleDiff(liveRotation, baseTarget)
-    return liveRotation + diff
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedYear])
-
-  const activeRotation = isDragging ? liveRotation : targetSnapRotation
+    const next = rotationRef.current + shortestAngleDiff(rotationRef.current, baseTarget)
+    setSyncedRotation(next)
+  }, [selectedYear, isDragging, isSpinning, setSyncedRotation])
 
   const getPointerAngle = (clientX: number, clientY: number) => {
     const svg = svgRef.current
@@ -72,6 +109,7 @@ export function TimeWheel({
   )
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (isSpinning) return
     const svg = svgRef.current
     if (!svg) return
     const rect = svg.getBoundingClientRect()
@@ -84,20 +122,19 @@ export function TimeWheel({
     dragState.current = {
       active: true,
       lastAngle: angle,
-      accumRot: activeRotation,
+      accumRot: rotationRef.current,
     }
-    setLiveRotation(activeRotation)
     setIsDragging(true)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragState.current.active) return
+    if (!dragState.current.active || isSpinning) return
     const angle = getPointerAngle(e.clientX, e.clientY)
     const delta = shortestAngleDiff(dragState.current.lastAngle, angle)
     dragState.current.lastAngle = angle
     dragState.current.accumRot += delta
-    setLiveRotation(dragState.current.accumRot)
+    setSyncedRotation(dragState.current.accumRot)
     snapYearFromRotation(dragState.current.accumRot)
   }
 
@@ -108,17 +145,24 @@ export function TimeWheel({
   }
 
   const stepYear = (delta: number) => {
+    if (isSpinning) return
     const next = START_YEAR + ((selectedYear - START_YEAR + delta + TOTAL_YEARS) % TOTAL_YEARS)
     onSelectYear(next)
   }
 
+  useImperativeHandle(ref, () => ({
+    spinRandom: handleSpinRandom,
+  }))
+
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (isSpinning) return
     if (Math.abs(e.deltaY) < 4 && Math.abs(e.deltaX) < 4) return
     e.preventDefault()
     stepYear(e.deltaY + e.deltaX > 0 ? 1 : -1)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (isSpinning) return
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
       e.preventDefault()
       stepYear(1)
@@ -126,6 +170,64 @@ export function TimeWheel({
       e.preventDefault()
       stepYear(-1)
     }
+  }
+
+  // Au clic sur JOUER : la roue tourne 3 secondes puis l'aiguille s'arrête seule sur une année aléatoire
+  const handleSpinRandom = () => {
+    if (isSpinning) return
+
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    if (modalTimerRef.current !== null) window.clearTimeout(modalTimerRef.current)
+
+    // Utiliser targetYear si fourni, sinon générer aléatoire
+    let finalTargetYear: number
+    if (targetYear !== undefined) {
+      finalTargetYear = targetYear
+    } else {
+      finalTargetYear = START_YEAR + Math.floor(Math.random() * TOTAL_YEARS)
+      if (finalTargetYear === selectedYear) {
+        finalTargetYear = START_YEAR + ((finalTargetYear - START_YEAR + 7) % TOTAL_YEARS)
+      }
+    }
+
+    const startRot = rotationRef.current
+    const baseTarget = -((finalTargetYear - START_YEAR) * STEP_DEG)
+    const forwardDelta = normalizeAngle(baseTarget - startRot)
+    const fullTurns = (5 + Math.floor(Math.random() * 2)) * 360
+    const totalDelta = fullTurns + forwardDelta
+
+    setIsSpinning(true)
+    const startTime = performance.now()
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime
+      const t = Math.min(elapsed / SPIN_DURATION_MS, 1)
+      // Décélération progressive réaliste sur 3 secondes
+      const eased = 1 - Math.pow(1 - t, 4)
+      const currentRot = startRot + totalDelta * eased
+      setSyncedRotation(currentRot)
+
+      // Vibration mécanique de l'aiguille au passage de chaque graduation
+      const speedFactor = Math.pow(1 - t, 2)
+      const tickPhase = (currentRot / STEP_DEG) * Math.PI * 2
+      setNeedleTilt(Math.sin(tickPhase) * 14 * speedFactor)
+
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(animate)
+      } else {
+        rafRef.current = null
+        setNeedleTilt(0)
+        prevYearRef.current = finalTargetYear
+        onSelectYear(finalTargetYear)
+        setIsSpinning(false)
+
+        modalTimerRef.current = window.setTimeout(() => {
+          onLandRandomYear(finalTargetYear)
+        }, 500)
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(animate)
   }
 
   const yearNodes = useMemo(
@@ -165,16 +267,38 @@ export function TimeWheel({
       >
         {/* Halo vert cyan de profondeur */}
         <div
-          className="pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(0,184,176,0.18)_0%,rgba(6,182,212,0.06)_58%,transparent_76%)] shadow-[0_24px_60px_-18px_rgba(0,184,176,0.38)]"
+          className={`pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(0,184,176,0.18)_0%,rgba(6,182,212,0.06)_58%,transparent_76%)] transition-shadow duration-300 ${
+            isSpinning
+              ? 'shadow-[0_0_70px_-8px_rgba(0,184,176,0.7)]'
+              : 'shadow-[0_24px_60px_-18px_rgba(0,184,176,0.38)]'
+          }`}
           aria-hidden
         />
 
-        {/* Prisme lumineux fixe à 12h pour l'année active */}
+        {/* Aiguille fixe bien visible à 12h qui pointe l'année d'arrêt */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1.5 z-20 flex -translate-x-1/2 flex-col items-center sm:top-2"
+          className="pointer-events-none absolute -top-2.5 left-1/2 z-40 -translate-x-1/2"
+          style={{
+            transform: `translateX(-50%) rotate(${needleTilt}deg)`,
+            transformOrigin: '50% 6px',
+          }}
           aria-hidden
         >
-          <span className="h-3.5 w-1.5 rounded-full bg-[#00B8B0] shadow-[0_0_16px_rgba(0,184,176,1)]" />
+          <svg
+            width="32"
+            height="40"
+            viewBox="0 0 32 40"
+            className="drop-shadow-[0_4px_10px_rgba(0,184,176,0.65)]"
+          >
+            <circle cx="16" cy="7" r="5" fill="#0B1F3A" stroke="#FFFFFF" strokeWidth="2" />
+            <path
+              d="M7 12 L25 12 L16 37 Z"
+              fill="#00B8B0"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
 
         <svg
@@ -184,7 +308,9 @@ export function TimeWheel({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative z-10 h-full w-full cursor-grab touch-none active:cursor-grabbing"
+          className={`relative z-10 h-full w-full touch-none ${
+            isSpinning ? 'cursor-wait' : 'cursor-grab active:cursor-grabbing'
+          }`}
         >
           <defs>
             <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
@@ -201,7 +327,6 @@ export function TimeWheel({
             </filter>
           </defs>
 
-          {/* Couronne extérieure */}
           <circle
             cx={CENTER}
             cy={CENTER}
@@ -221,30 +346,22 @@ export function TimeWheel({
             strokeWidth={1.5}
           />
 
-          {/* Halo lumineux vert cyan sous l'année active à 12h */}
+          {/* Halo lumineux vert cyan sous l'aiguille à 12h */}
           <circle
             cx={CENTER}
             cy={CENTER - LABEL_R}
-            r={21}
+            r={22}
             fill="#00B8B0"
-            fillOpacity={0.24}
+            fillOpacity={isSpinning ? 0.18 : 0.28}
             filter="url(#cyanBeacon)"
           />
 
-          {/* Cadran rotatif contenant les 41 années (2006–2046) */}
-          <motion.g
-            animate={{ rotate: activeRotation }}
-            transition={
-              isDragging
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 220, damping: 24 }
-            }
-            style={{ originX: `${CENTER}px`, originY: `${CENTER}px` }}
-          >
+          {/* Cadran rotatif exact autour de (230, 230) avec les 41 années (2006–2046) */}
+          <g transform={`rotate(${rotation} ${CENTER} ${CENTER})`}>
             {yearNodes.map((node) => {
-              const isSelected = node.year === selectedYear
+              const isSelected = !isSpinning && node.year === selectedYear
               const isDone = completedYears.includes(node.year)
-              const screenAngle = normalizeAngle(node.slotAngle + activeRotation)
+              const screenAngle = normalizeAngle(node.slotAngle + rotation)
               const flip = screenAngle > 180
               const textRotation = flip ? node.slotAngle + 90 : node.slotAngle - 90
 
@@ -253,9 +370,9 @@ export function TimeWheel({
                   key={node.year}
                   onClick={(e) => {
                     e.stopPropagation()
-                    onSelectYear(node.year)
+                    if (!isSpinning) onSelectYear(node.year)
                   }}
-                  className="cursor-pointer"
+                  className={isSpinning ? 'cursor-wait' : 'cursor-pointer'}
                 >
                   <circle cx={node.lx} cy={node.ly} r={14} fill="transparent" />
 
@@ -285,7 +402,7 @@ export function TimeWheel({
                     transform={`rotate(${textRotation} ${node.lx} ${node.ly})`}
                     className={`font-mono transition-colors ${
                       isSelected
-                        ? 'fill-[#008C85] text-[11.5px] font-bold'
+                        ? 'fill-[#008C85] text-[12px] font-bold'
                         : node.isMajor
                           ? 'fill-[#0B1F3A] text-[9.5px] font-semibold'
                           : 'fill-[#0B1F3A]/70 text-[8.5px] font-medium'
@@ -296,7 +413,7 @@ export function TimeWheel({
                 </g>
               )
             })}
-          </motion.g>
+          </g>
 
           {/* Anneau intérieur de profondeur */}
           <circle
@@ -320,45 +437,16 @@ export function TimeWheel({
           />
         </svg>
 
-        {/* Moyeu central (z-30) : Année en grand + Bouton JOUER au milieu */}
+        {/* Moyeu central (z-30) : Bouton JOUER uniquement */}
         <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center">
-          <div className="pointer-events-auto flex h-[170px] w-[170px] flex-col items-center justify-center rounded-full bg-white shadow-[inset_0_2px_14px_rgba(0,184,176,0.18),0_12px_28px_-12px_rgba(11,31,58,0.2)] sm:h-[205px] sm:w-[205px] lg:h-[222px] lg:w-[222px]">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => stepYear(-1)}
-                aria-label="Année précédente"
-                className="flex h-7 w-7 items-center justify-center rounded-full text-[#0B1F3A]/70 transition hover:bg-[#E6FAF8] hover:text-[#008C85]"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-
-              <motion.span
-                key={selectedYear}
-                initial={{ scale: 0.88, opacity: 0.5 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.16 }}
-                className="min-w-[4.6rem] rounded-xl bg-[#E6FAF8] px-2.5 py-0.5 text-center font-mono text-2xl font-bold tracking-wider text-[#0B1F3A] shadow-[0_0_20px_rgba(0,184,176,0.3)] ring-1 ring-[#00B8B0]/50 sm:text-3xl"
-              >
-                {selectedYear}
-              </motion.span>
-
-              <button
-                type="button"
-                onClick={() => stepYear(1)}
-                aria-label="Année suivante"
-                className="flex h-7 w-7 items-center justify-center rounded-full text-[#0B1F3A]/70 transition hover:bg-[#E6FAF8] hover:text-[#008C85]"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-
+          <div className="pointer-events-auto flex h-[170px] w-[170px] items-center justify-center rounded-full bg-white shadow-[inset_0_2px_14px_rgba(0,184,176,0.18),0_12px_28px_-12px_rgba(11,31,58,0.2)] sm:h-[205px] sm:w-[205px] lg:h-[222px] lg:w-[222px]">
             <motion.button
               type="button"
-              onClick={onPlay}
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.95 }}
-              className="mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00B8B0] to-[#06B6D4] px-6 py-2.5 font-display text-xs font-bold tracking-[0.2em] text-white shadow-[0_12px_26px_-6px_rgba(0,184,176,0.65)] transition hover:from-[#00A59E] hover:to-[#0891B2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00B8B0] sm:px-7 sm:py-3 sm:text-sm"
+              onClick={handleSpinRandom}
+              disabled={isSpinning}
+              whileHover={isSpinning ? undefined : { scale: 1.06 }}
+              whileTap={isSpinning ? undefined : { scale: 0.95 }}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00B8B0] to-[#06B6D4] px-7 py-3 font-display text-sm font-bold tracking-[0.2em] text-white shadow-[0_12px_26px_-6px_rgba(0,184,176,0.65)] transition hover:from-[#00A59E] hover:to-[#0891B2] disabled:cursor-wait disabled:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00B8B0] sm:px-8 sm:py-3.5 sm:text-base"
             >
               <Play className="h-4 w-4 fill-current" aria-hidden />
               JOUER
@@ -367,37 +455,35 @@ export function TimeWheel({
         </div>
       </div>
 
-      {/* Contrôles directs sous la roue : sélection directe d'année + retour à 2026 */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-        <label className="inline-flex items-center gap-2 rounded-full border border-[#00B8B0]/30 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0B1F3A] shadow-sm">
-          <span className="text-[#008C85]">Année</span>
-          <select
-            aria-label="Sélection directe d'une année"
-            value={selectedYear}
-            onChange={(e) => onSelectYear(Number(e.target.value))}
-            className="cursor-pointer bg-transparent font-mono font-bold text-[#0B1F3A] focus:outline-none"
-          >
-            {YEARS.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {selectedYear !== DEFAULT_YEAR && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            onClick={() => onSelectYear(DEFAULT_YEAR)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#00B8B0]/40 bg-[#E6FAF8] px-3.5 py-1.5 text-xs font-semibold text-[#008C85] transition hover:bg-[#00B8B0] hover:text-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-            Revenir à 2026
-          </motion.button>
-        )}
+      {/* Mise multiplicateur sous la roue */}
+      <div
+        role="group"
+        aria-label="Choisir la mise"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#00B8B0]/30 bg-white p-1.5 shadow-sm"
+      >
+        <span className="pl-2.5 pr-1 font-display text-xs font-bold tracking-wider text-[#0B1F3A]">
+          MISE
+        </span>
+        {([1, 2, 3] as StakeMultiplier[]).map((value) => {
+          const active = stake === value
+          return (
+            <button
+              key={value}
+              type="button"
+              disabled={isSpinning}
+              onClick={() => onChangeStake(value)}
+              aria-pressed={active}
+              className={`rounded-full px-3.5 py-1 font-mono text-xs font-bold transition ${
+                active
+                  ? 'bg-gradient-to-r from-[#00B8B0] to-[#06B6D4] text-white shadow-sm'
+                  : 'text-[#0B1F3A] hover:bg-[#E6FAF8] hover:text-[#008C85]'
+              }`}
+            >
+              ×{value}
+            </button>
+          )
+        })}
       </div>
     </section>
   )
-}
+})

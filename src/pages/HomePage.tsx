@@ -1,10 +1,10 @@
 import { AnimatePresence } from 'framer-motion'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { MuseumThemeView } from '../components/explore/MuseumThemeView'
 import { ExploreSection } from '../components/home/ExploreSection'
 import { HomeHeader } from '../components/home/HomeHeader'
 import type { SpaceId } from '../components/home/museumSpaces'
-import { TimeWheel } from '../components/home/TimeWheel'
+import { TimeWheel, type StakeMultiplier, type TimeWheelRef } from '../components/home/TimeWheel'
 import { YearExperienceModal } from '../components/home/YearExperienceModal'
 
 export function HomePage() {
@@ -15,7 +15,11 @@ export function HomePage() {
   const [exploreOpen, setExploreOpen] = useState(false)
   const [selectedSpace, setSelectedSpace] = useState<SpaceId | null>(null)
   const [selectedYear, setSelectedYear] = useState(2026)
+  const [stake, setStake] = useState<StakeMultiplier>(2)
   const [modalYear, setModalYear] = useState<number | null>(null)
+  const [pendingYears, setPendingYears] = useState<number[]>([])
+  const [targetYear, setTargetYear] = useState<number | undefined>(undefined)
+  const wheelRef = useRef<TimeWheelRef | null>(null)
 
   const handleToggleExplore = () => {
     setExploreOpen((prev) => {
@@ -28,22 +32,61 @@ export function HomePage() {
     setSelectedYear(year)
   }
 
-  const handlePlay = () => {
-    setModalYear(selectedYear)
-  }
+  const handleLandRandomYear = (year: number) => {
+    // Si c'est le premier appel (pas d'années en attente), générer toutes les années
+    if (pendingYears.length === 0) {
+      const years: number[] = []
+      const START_YEAR = 2006
+      const END_YEAR = 2046
+      const TOTAL_YEARS = END_YEAR - START_YEAR + 1
 
-  const handleModalChangeYear = (nextYear: number) => {
-    setSelectedYear(nextYear)
-    setModalYear(nextYear)
+      while (years.length < stake) {
+        const y = START_YEAR + Math.floor(Math.random() * TOTAL_YEARS)
+        if (!years.includes(y) && y !== selectedYear) {
+          years.push(y)
+        }
+      }
+
+      setPendingYears(years.slice(1)) // Stocker les années restantes
+      setSelectedYear(year)
+      setModalYear(year)
+      setTargetYear(undefined) // Réinitialiser targetYear après le premier spin
+    } else {
+      // Sinon, prendre la prochaine année en attente
+      const nextYear = pendingYears[0]
+      setPendingYears(pendingYears.slice(1))
+      setSelectedYear(nextYear)
+      setModalYear(nextYear)
+      setTargetYear(undefined) // Réinitialiser targetYear après chaque spin
+    }
   }
 
   const handleCompleteYear = (year: number) => {
     setCompletedYears((prev) => {
       if (prev.includes(year)) return prev
-      setScore((s) => s + 10)
-      setTokens((t) => t + 1)
+      setScore((s) => s + 10 * stake)
+      setTokens((t) => t + stake)
       return [...prev, year]
     })
+  }
+
+  const handleCloseModal = () => {
+    setModalYear(null)
+    // S'il reste des années à traiter, lancer le prochain tour automatiquement
+    if (pendingYears.length > 0) {
+      const nextYear = pendingYears[0]
+      setTargetYear(nextYear)
+      // Attendre un peu avant de lancer le spin
+      setTimeout(() => {
+        if (wheelRef.current) {
+          wheelRef.current.spinRandom()
+        }
+      }, 500)
+    } else {
+      // Plus d'années en attente, réinitialiser
+      setPendingYears([])
+      setTargetYear(undefined)
+    }
   }
 
   return (
@@ -64,10 +107,14 @@ export function HomePage() {
 
           <div className="flex shrink-0 justify-center">
             <TimeWheel
+              ref={wheelRef}
               selectedYear={selectedYear}
               onSelectYear={handleSelectYear}
-              onPlay={handlePlay}
+              onLandRandomYear={handleLandRandomYear}
+              stake={stake}
+              onChangeStake={setStake}
               completedYears={completedYears}
+              targetYear={targetYear}
             />
           </div>
         </div>
@@ -83,11 +130,11 @@ export function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* Fenêtre immersive ouverte au clic sur JOUER */}
+      {/* Fenêtre immersive ouverte après le tirage aléatoire sur la roue */}
       <YearExperienceModal
         year={modalYear}
-        onClose={() => setModalYear(null)}
-        onChangeYear={handleModalChangeYear}
+        stake={stake}
+        onClose={handleCloseModal}
         completedYears={completedYears}
         onCompleteYear={handleCompleteYear}
       />

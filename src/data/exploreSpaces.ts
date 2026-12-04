@@ -283,3 +283,203 @@ export function getAchievementsBySpace(spaceId: ExploreSpaceId) {
     all: items,
   }
 }
+
+export type SubjectQuiz = {
+  question: string
+  choices: [string, string, string]
+  answerIndex: 0 | 1 | 2
+}
+
+const SUBJECT_QUIZZES: Record<SubjectVisualId, SubjectQuiz> = {
+  'khan-academy': {
+    question: 'Que propose principalement Khan Academy ?',
+    choices: [
+      'Des cours et exercices gratuits en ligne',
+      'Des lanceurs spatiaux réutilisables',
+      'Des vaccins à ARN messager',
+    ],
+    answerIndex: 0,
+  },
+  'remote-learning': {
+    question: 'Qu’ont permis les classes virtuelles en 2020 ?',
+    choices: [
+      'Poursuivre les apprentissages à distance',
+      'Observer les ondes gravitationnelles',
+      'Fabriquer des organes bio-imprimés',
+    ],
+    answerIndex: 0,
+  },
+  'ai-tutor': {
+    question: 'Comment un professeur intelligent personnel pourrait-il aider chaque élève ?',
+    choices: [
+      'En adaptant explications et exercices à son niveau',
+      'En supprimant tous les exercices',
+      'En remplaçant l’électricité',
+    ],
+    answerIndex: 0,
+  },
+  'live-translation': {
+    question: 'Quel rôle joueraient les outils de traduction instantanée des cours ?',
+    choices: [
+      'Suivre un cours dans sa langue en direct',
+      'Mesurer la matière noire',
+      'Sélectionner des cellules souches',
+    ],
+    answerIndex: 0,
+  },
+  'hpv-vaccine': {
+    question: 'Que permet de prévenir la vaccination contre le HPV ?',
+    choices: [
+      'Certaines infections et cancers associés au papillomavirus',
+      'Les éruptions solaires',
+      'Les pannes de satellites',
+    ],
+    answerIndex: 0,
+  },
+  'covid-vaccine': {
+    question: 'Quelle technologie vaccinale a marqué l’année 2020 ?',
+    choices: [
+      'Les vaccins à ARN messager',
+      'La fusion nucléaire par laser',
+      'Les télescopes radio',
+    ],
+    answerIndex: 0,
+  },
+  'bioprinted-organs': {
+    question: 'Quel objectif poursuivent les progrès de la bio-impression ?',
+    choices: [
+      'Fabriquer des tissus et certains organes pour les transplantations',
+      'Cartographier la planète Mars',
+      'Détecter le boson de Higgs',
+    ],
+    answerIndex: 0,
+  },
+  'predictive-ai-medicine': {
+    question: 'Comment l’analyse des données médicales par IA pourrait-elle aider ?',
+    choices: [
+      'Repérer plus tôt certains risques et personnaliser la prévention',
+      'Traduire des cours en temps réel',
+      'Observer un trou noir',
+    ],
+    answerIndex: 0,
+  },
+  'gravitational-waves': {
+    question: 'Quelle théorie majeure la détection de 2015 a-t-elle confirmée ?',
+    choices: [
+      'La relativité générale',
+      'La bio-impression 3D',
+      'Le modèle linguistique',
+    ],
+    answerIndex: 0,
+  },
+  'black-hole-image': {
+    question: 'Quel projet a obtenu la première image de l’ombre d’un trou noir ?',
+    choices: [
+      "L'Event Horizon Telescope",
+      'Khan Academy',
+      'Le réseau électrique intelligent',
+    ],
+    answerIndex: 0,
+  },
+  'mars-presence': {
+    question: 'Que pourraient permettre les futures infrastructures sur Mars ?',
+    choices: [
+      'Des séjours humains prolongés',
+      'L’analyse d’ADN de Denisova',
+      'La vaccination contre le HPV',
+    ],
+    answerIndex: 0,
+  },
+  'nuclear-fusion': {
+    question: 'À quoi la fusion nucléaire pourrait-elle contribuer si ses défis sont résolus ?',
+    choices: [
+      "Produire de l'électricité à grande échelle",
+      'Traduire des manuels anciens',
+      'Prévenir les virus respiratoires',
+    ],
+    answerIndex: 0,
+  },
+  'denisova-human': {
+    question: 'Comment a-t-on révélé l’existence de l’humain de Denisova ?',
+    choices: [
+      "Par l'analyse d'ADN ancien",
+      'Par des radiotélescopes spatiaux',
+      'Par un accélérateur de fusion',
+    ],
+    answerIndex: 0,
+  },
+  'higgs-boson': {
+    question: 'Quel organisme a confirmé le boson de Higgs en 2012 ?',
+    choices: [
+      'Le CERN',
+      'L’Event Horizon Telescope',
+      'Khan Academy',
+    ],
+    answerIndex: 0,
+  },
+  'alone-in-universe': {
+    question: 'Quelles observations pourraient apporter des indices sur la vie extraterrestre ?',
+    choices: [
+      "L'exploration spatiale et l'étude des exoplanètes",
+      'Les classes virtuelles scolaires',
+      'Les vaccins à ARN messager',
+    ],
+    answerIndex: 0,
+  },
+  'dark-matter': {
+    question: 'Quel phénomène la matière noire invisible influence-t-elle ?',
+    choices: [
+      'Le mouvement des galaxies',
+      'La traduction vocale en classe',
+      'La bio-impression de tissus',
+    ],
+    answerIndex: 0,
+  },
+}
+
+export function getAchievementForWheelYear(year: number) {
+  const pastItems = MUSEUM_ACHIEVEMENTS.filter((item) => item.period === 'past')
+  const futureItems = MUSEUM_ACHIEVEMENTS.filter((item) => item.period === 'future')
+
+  let achievement: MuseumAchievement
+  if (year <= 2026) {
+    const exactMatches = pastItems.filter((item) => item.year === year)
+    if (exactMatches.length > 0) {
+      achievement = exactMatches[year % exactMatches.length]
+    } else {
+      let best = pastItems[0]
+      let bestDist = Math.abs((best.year ?? 2006) - year)
+      for (const candidate of pastItems) {
+        const dist = Math.abs((candidate.year ?? 2006) - year)
+        if (dist < bestDist || (dist === bestDist && year % 2 === 1)) {
+          best = candidate
+          bestDist = dist
+        }
+      }
+      achievement = best
+    }
+  } else {
+    achievement = futureItems[(year - 2027) % futureItems.length]
+  }
+
+  const baseQuiz = SUBJECT_QUIZZES[achievement.id]
+  const shift = year % 3
+  const quiz: SubjectQuiz =
+    shift === 0
+      ? baseQuiz
+      : {
+          question: baseQuiz.question,
+          choices: [
+            baseQuiz.choices[(3 - shift) % 3],
+            baseQuiz.choices[(4 - shift) % 3],
+            baseQuiz.choices[(5 - shift) % 3],
+          ],
+          answerIndex: ((baseQuiz.answerIndex + shift) % 3) as 0 | 1 | 2,
+        }
+
+  return {
+    achievement,
+    theme: EXPLORE_THEMES[achievement.spaceId],
+    quiz,
+  }
+}
